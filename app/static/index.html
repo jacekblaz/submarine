@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090303">
+  <meta name="description" content="Submarine battle with acoustic shots and sonar.">
+  <title>SONAR</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.mjs"></script>
+</head>
+<body data-lights="on">
+  <header class="topbar wrap">
+    <h1 class="brand"><span class="pixel-sub" aria-hidden="true"></span>SONAR</h1>
+    <div class="header-actions">
+      <button class="secondary help-button" id="help-button" aria-label="Sonar actions">SONAR [?]</button>
+      <button class="light-switch" type="button" role="switch" aria-label="Cabin lights" aria-checked="true" data-lights-toggle><span class="lamp" aria-hidden="true"></span><span class="lights-label">LIGHTS ON</span></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="game-panel" aria-label="Battle controls">
+      <div class="game-heading">
+        <div><h2 id="phase-title">DEPLOY FLEET</h2><p id="phase-description">Select a submarine, then a starting cell. R: rotate.</p></div>
+        <button class="primary" id="ready-button">READY / MIC ON</button>
+        <button class="secondary hidden" id="restart-button">NEW GAME</button>
+      </div>
+      <div id="notice" class="notice hidden" role="status"></div>
+      <section id="sonar-panel" class="sonar-panel hidden" aria-label="Submarine sonar">
+        <div class="sonar-panel-top"><div><h3 id="sonar-title">SONAR</h3><p id="sonar-description">Own submarine: sonar instead of shot.</p></div><span class="sonar-charge-badge"><strong id="sonar-charges">3 / 3</strong> LEFT</span></div>
+        <div id="sonar-timer" class="sonar-timer hidden"><progress id="sonar-progress" max="10" value="10" aria-label="Sonar seconds remaining"></progress><strong id="sonar-time">10.0</strong><span aria-hidden="true">s</span></div>
+      </section>
+      <div id="choose-turn" class="choose-turn hidden"><strong>FIRST SHOT</strong><div class="turn-buttons"><button id="first-button" class="primary">I START</button><button id="second-button" class="secondary">OPPONENT STARTS</button></div></div>
+      <div class="fleet-controls" id="fleet-controls"><div class="fleet-pick"><span class="control-label">FLEET <span>20 CELLS</span></span><div class="fleet-list" id="fleet-list" role="group" aria-label="Select a submarine to position"></div></div><div class="placement-actions"><button class="secondary compact" id="rotate-button" title="Rotate submarine (R key)"><span id="rotate-label">HORIZONTAL</span><kbd>R</kbd></button><button class="secondary compact" id="random-button">RANDOM</button><button class="secondary compact" id="clear-button" title="Clear board" aria-label="Clear board">CLEAR</button></div></div>
+      <div class="boards">
+        <section class="board-section own-section">
+          <div class="board-title"><h3>YOUR FLEET</h3><span id="own-count" class="mono">0 / 10</span></div>
+          <div class="grid-container"><div class="board-grid own-grid" id="own-board" role="group" aria-label="Your board"></div><div class="sonar-field" id="own-sonar-field" aria-hidden="true"><div class="sonar-beam hidden"></div></div></div>
+          <div class="board-legend"><span><i class="legend-ship"></i>SUB</span><span><i class="legend-hit"></i>HIT</span><span><i class="legend-miss"></i>MISS</span></div>
+        </section>
+        <div class="board-divider" aria-hidden="true">:</div>
+        <section class="board-section enemy-section">
+          <div class="board-title"><h3>ENEMY FLEET</h3><span class="mono" id="enemy-count">—</span></div>
+          <div class="grid-container enemy-container"><div class="board-grid enemy-grid" id="enemy-board" role="group" aria-label="Enemy board"></div><div class="board-overlay" id="enemy-overlay"><strong>LOCKED</strong></div><div class="sonar-field" id="enemy-sonar-field" aria-hidden="true"><div class="sonar-beam hidden"></div></div></div>
+          <div class="board-legend hidden" id="echo-legend"><span><i class="legend-echo"></i>YOUR ECHO MARK</span></div>
+        </section>
+      </div>
+      <div class="sonar-footer hidden" id="sonar-footer">
+        <span id="sonar-status" role="status"></span>
+        <button class="primary echo-button hidden" id="mark-echo-button" aria-keyshortcuts="Space">MARK ECHO <kbd>SPACE</kbd></button>
+      </div>
+      <div class="shot-controls hidden" id="shot-controls"><div class="target-readout"><span class="control-label">TARGET</span><strong id="selected-coordinate">—</strong></div><button class="secondary retry-button hidden" id="retry-button">REPEAT SHOT</button><button class="primary fire-button" id="fire-button" disabled>FIRE</button></div>
+    </section>
+
+    <section class="audio-panel" aria-label="Audio controls"><div class="audio-visual"><div id="waveform" class="waveform" aria-hidden="true"></div><span class="audio-state" id="audio-state"><i></i> MIC OFF</span></div><button class="secondary audio-button" id="mic-button">MIC ON</button><label class="volume-label" for="volume">VOLUME <input type="range" id="volume" min="15" max="80" value="45"><span id="volume-value">45%</span></label></section>
+
+    <details class="log-panel"><summary>LOG <span class="mono" id="log-count">00 EVENTS</span></summary><ol id="event-log"><li class="log-placeholder"><p>NO EVENTS</p><time>—</time></li></ol><details class="audio-diagnostics"><summary>RX DIAGNOSTICS</summary><p id="input-diagnostics">MIC OFF</p><output id="receiver-diagnostics">NO SAMPLES</output></details></details>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="sonar-help-title">
+    <div class="dialog-heading"><h2 id="sonar-help-title">SONAR</h2><button class="light-switch" type="button" role="switch" aria-label="Cabin lights" aria-checked="true" data-lights-toggle><span class="lamp" aria-hidden="true"></span><span class="lights-label">LIGHTS ON</span></button><button class="icon-button" id="close-help" aria-label="Close sonar actions">X</button></div>
+    <ul class="sonar-actions">
+      <li><b>START A SCAN</b><span>Click one of your subs in your turn. Uses the turn and one of three charges.</span></li>
+      <li><b>LISTEN</b><span>For 10 seconds, watch the beam and listen for a metallic echo from the other device. Mark up to two areas with Space or MARK ECHO.</span></li>
+      <li><b>DIVE</b><span>When scanned, tap your highlighted subs before the beam reaches them to silence their echoes. Your turn follows the scan.</span></li>
+    </ul>
+    <button class="primary" id="understood-button" autofocus>PLAY</button>
+  </dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">RESET GAME?</h2><p>Reset both devices.</p><div class="dialog-actions"><button class="secondary" id="cancel-restart">CANCEL</button><button class="primary" id="confirm-restart">RESET</button></div></dialog>
+  <noscript>JavaScript is required.</noscript>
+</body>
+</html>
